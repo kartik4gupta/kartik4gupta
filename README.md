@@ -9,7 +9,7 @@ What I actually enjoy is systems where "probably correct" isn't good enough: con
 **[kestrel](https://github.com/kartik4gupta/kestrel)** is a limit order book matching engine replicated with Raft, plus a deterministic simulator that tries to break it. C++20, no dependencies.
 
 - The order book is price-time priority with flat level arrays and a hierarchical bitmap for best-price lookup. It runs 27M ops/s on a thin book, and 4-5x the throughput of a `std::map` book on a deep one, with roughly 10x lower p99.9 latency.
-- Raft is written as an I/O-free state machine, with PreVote, CheckQuorum, pipelining and snapshots.
+- Raft is written as an I/O-free state machine, with PreVote, CheckQuorum, pipelining and snapshots. The same code also runs as a real 3-node TCP cluster on a CRC-checked, fsync'd write-ahead log. It survives `kill -9` of the leader under load, and retried orders still execute exactly once.
 - The simulator does FoundationDB-style deterministic simulation with swarm testing. It injects partitions, crashes that lose unsynced writes, clock skew and client retries, and it checks election safety, state machine safety, exactly-once execution and linearizability.
 - 10,000 seeds cover 333k injected crashes and 151k elections with 0 violations. Getting there, the simulator found three real Raft bugs: a livelock, a stuck follower and a message amplification loop. Each is written up in the README.
 
